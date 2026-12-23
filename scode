@@ -132,3 +132,42 @@ data class NRect(
         fun full() = NRect(0f, 0f, 1f, 1f)
     }
 }
+________________________________________________________________________________________________________________________
+  suspend fun saveProject(
+        id: Long?,
+        name: String,
+        kind: String,
+        sourcePath: String,
+        previewPath: String?,
+        payloadJson: String
+    ): Long {
+        val now = System.currentTimeMillis()
+        if (id != null && id > 0) {
+            val existing = dao.getById(id)
+            if (existing != null) {
+                dao.update(
+                    existing.copy(
+                        name = name,
+                        previewPath = previewPath,
+                        payloadJson = payloadJson,
+                        updatedAt = now
+                    )
+                )
+                return id
+            }
+        }
+        return dao.insert(
+            ProjectEntity(
+                name = name,
+                kind = kind,
+                sourcePath = sourcePath,
+                previewPath = previewPath,
+                payloadJson = payloadJson,
+                createdAt = now,
+                updatedAt = now
+            )
+        )
+    }
+
+    suspend fun deleteProject(id: Long) = dao.deleteById(id)
+}
