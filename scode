@@ -100,3 +100,35 @@ class AudioRecorder(private val context: Context) {
 
     @Synchronized
     fun stop(): Result<RecordingResult> = runCatc
+
+-----------------------------------------
+import kotlinx.serialization.Serializable
+
+/** Normalised rectangle (0..1) relative to the certificate image. */
+@Serializable
+data class NRect(
+    val left: Float,
+    val top: Float,
+    val right: Float,
+    val bottom: Float
+) {
+    val width: Float get() = right - left
+    val height: Float get() = bottom - top
+    val centerX: Float get() = (left + right) / 2f
+    val centerY: Float get() = (top + bottom) / 2f
+
+    fun clamped(): NRect {
+        val l = left.coerceIn(0f, 1f)
+        val t = top.coerceIn(0f, 1f)
+        val r = right.coerceIn(0f, 1f)
+        val b = bottom.coerceIn(0f, 1f)
+        return if (r > l && b > t) NRect(l, t, r, b) else NRect(l, t, l + 0.01f, t + 0.01f)
+    }
+
+    fun expand(dx: Float, dy: Float): NRect =
+        NRect(left - dx, top - dy, right + dx, bottom + dy).clamped()
+
+    companion object {
+        fun full() = NRect(0f, 0f, 1f, 1f)
+    }
+}
